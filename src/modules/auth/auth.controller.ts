@@ -1,10 +1,8 @@
 import type { Request, Response } from "express";
-import AuthService from "./auth.service";
+import authService from "./auth.service";
 import { RegisterDto, LoginDto } from "./auth.dto";
 import { signJwt } from "../../utils/jwt";
 import { NODE_ENV } from "../../enum/node.enum";
-
-const authService = new AuthService();
 
 export const login = async (req: Request, res: Response) => {
   const parseResult = LoginDto.safeParse(req.body);

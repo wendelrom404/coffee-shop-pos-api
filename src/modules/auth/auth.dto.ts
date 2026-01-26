@@ -1,16 +1,16 @@
 import * as z from 'zod';
 
 export const LoginDto = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
+  email: z.email(),
+  password: z.string().min(8, "Password must be at least 8 characters long"),
 });
 
 export const RegisterDto = z.object({
   email: z.email(),
-  password: z.string().min(8),
-  confirmPassword: z.string().min(8),
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
+  password: z.string().min(8, "Password must be at least 8 characters long"),
+  confirmPassword: z.string().min(8, "Confirm Password must be at least 8 characters long"),
+  firstName: z.string().min(2, "First name must be at least 2 characters long"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters long"),
 });
 
 export type LoginDtoType = z.infer<typeof LoginDto>;
