@@ -1,9 +1,9 @@
 import { prisma } from "../../lib/prisma";
-import { CreateCategorytype } from "./category.dto";
+import { CreateCategorytype, FindCategoriesParamsType } from "./category.dto";
 
 class CategoryService {
-  async findMany() {
-    return prisma.category.findMany();
+  async findMany({ orderBy, take }: FindCategoriesParamsType) {
+    return prisma.category.findMany({ orderBy, take });
   }
 
   async findCategoryById(id: string) {
