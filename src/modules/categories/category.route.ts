@@ -7,15 +7,15 @@ import {
   deleteCategory
 } from "./category.controller";
 import { authenticateToken } from "../../middlewares/auth.middleware";
+import { authorizeRole } from "../../middlewares/role.middleware";
 
 const categoryRouter = express.Router();
 
 categoryRouter.use(authenticateToken);
 
 categoryRouter.get("/", getAllCategories);
-categoryRouter.post("/", createCategory);
+categoryRouter.post("/", authorizeRole(), createCategory);
 categoryRouter.get("/:id", getCategoryById);
-categoryRouter.patch("/:id", updateCategory);
-categoryRouter.delete("/:id", deleteCategory);
-
+categoryRouter.patch("/:id", authorizeRole(), updateCategory);
+categoryRouter.delete("/:id", authorizeRole(), deleteCategory);
 export default categoryRouter;
