@@ -9,8 +9,15 @@ export const authenticateToken = (
   res: Response,
   next: NextFunction,
 ) => {
+  // Check for JWT in Authorization header or accessToken cookie
+  let token: string | undefined;
   const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.split(" ")[1];
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.split(" ")[1];
+  } else if (req.cookies && req.cookies.accessToken) {
+    token = req.cookies.accessToken;
+  }
+  console.log('token: ', token);
   if (!token) {
     return res.sendStatus(401);
   }
