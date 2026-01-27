@@ -40,12 +40,13 @@ model Category {
 }
 
 model Product {
-  id          String     @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
   description String?
-  price       Decimal @db.Decimal(10, 2)
-  category    Category   @relation(fields: [categoryId], references: [id])
+  price       Decimal  @db.Decimal(10, 2)
+  imageUrl    String?
+  category    Category @relation(fields: [categoryId], references: [id])
   categoryId  String
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

@@ -18,4 +18,5 @@ categoryRouter.post("/", authorizeRole(), createCategory);
 categoryRouter.get("/:id", getCategoryById);
 categoryRouter.patch("/:id", authorizeRole(), updateCategory);
 categoryRouter.delete("/:id", authorizeRole(), deleteCategory);
+
 export default categoryRouter;

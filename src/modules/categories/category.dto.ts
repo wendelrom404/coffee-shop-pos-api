@@ -5,9 +5,5 @@ export const createCategoryDto = z.object({
   description: z.string().optional(),
 });
 
-export type FindCategoriesParamsType = {
-  orderBy?: any;
-  take?: number;
-};
 
 export type CreateCategorytype = z.infer<typeof createCategoryDto>;
