@@ -1,39 +1,64 @@
 import { v2 as cloudinary } from "cloudinary";
+import { cloudinaryUpload, cloudinaryGetResource, cloudinaryDelete } from "../api/cloudinary.api";
 
-export async function uploadImage(imagePath: string) {
-  // Configuration
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET, // Click 'View API Keys' above to copy your API secret
-  });
+// Configure Cloudinary once at module load (keep for safety)
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
-  // Upload an image
+/**
+ * Uploads an image to Cloudinary.
+ * @param imagePath Local file path to the image
+ * @returns The secure URL of the uploaded image, or throws on error
+ */
+export async function uploadImage(imagePath: string, publicId?: string): Promise<string> {
+  const options: any = {
+    use_filename: true,
+    unique_filename: false, // Use product name as is
+    overwrite: false,
+    folder: "products",
+  };
+  if (publicId) {
+    options.public_id = publicId;
+  }
   try {
-    const uploadResult = await cloudinary.uploader.upload(imagePath, {
-      public_id: "shoes",
-    });
-    console.log(uploadResult);
+    const uploadResult = await cloudinaryUpload(imagePath, options);
+    return uploadResult.secure_url;
   } catch (error) {
     console.error("Error uploading image to Cloudinary:", error);
-    return null;
+    throw error;
   }
-
-  // Optimize delivery by resizing and applying auto-format and auto-quality
-  const optimizeUrl = cloudinary.url("shoes", {
-    fetch_format: "auto",
-    quality: "auto",
-  });
-
-  console.log(optimizeUrl);
-
-  // Transform the image: auto-crop to square aspect_ratio
-  const autoCropUrl = cloudinary.url("shoes", {
-    crop: "auto",
-    gravity: "auto",
-    width: 500,
-    height: 500,
-  });
-
-  console.log(autoCropUrl);
 }
+
+/**
+ * Gets details of an uploaded image from Cloudinary.
+ * @param publicId The public ID of the image
+ * @returns Asset info object, or throws on error
+ */
+export const getAssetInfo = async (publicId: string) => {
+  const options = { colors: true };
+  try {
+    const result = await cloudinaryGetResource(publicId, options);
+    return result;
+  } catch (error) {
+    console.error("Error fetching asset info from Cloudinary:", error);
+    throw error;
+  }
+};
+
+/**
+ * Deletes an image from Cloudinary by public ID.
+ * @param publicId The public ID of the image
+ * @returns Result of the deletion
+ */
+export const deleteImage = async (publicId: string) => {
+  try {
+    const result = await cloudinaryDelete(publicId);
+    return result;
+  } catch (error) {
+    console.error("Error deleting image from Cloudinary:", error);
+    throw error;
+  }
+};

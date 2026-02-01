@@ -30,7 +30,10 @@ class ProductService {
     }
     return prisma.product.update({ where: { id }, data });
   }
+  
   async deleteProduct(id: string) {
+    const isExisting = await prisma.product.findUnique({ where: { id } });
+    if (!isExisting) return null;
     return prisma.product.delete({ where: { id } });
   }
 }
