@@ -3,7 +3,7 @@ import { productService } from "./product.service";
 import { CreateProductDto } from "./product.dto";
 import { BooleanEnum, SortOrder } from "../../enum/common.enum";
 import { cuid2Schema } from "../../utils/validation";
-import { uploadImage } from "../../utils/cloudinary";
+import { uploadImage, deleteImage } from "../../utils/cloudinary";
 import fs from "fs";
 import { sanitizeForPublicId } from "../../utils/helper";
 
@@ -122,13 +122,23 @@ export const deleteProduct = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Invalid product ID" });
   }
   try {
-    const deletedProduct = await productService.deleteProduct(id.toString());
-    if (!deletedProduct) {
+    // 1. Get the product to retrieve the image public_id (from name)
+    const product = await productService.getProductById(id.toString());
+    if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
-    res
-      .status(200)
-      .json({ data: deletedProduct, message: "Product deleted successfully" });
+    // 2. Sanitize the product name to get the public_id
+    const publicId = sanitizeForPublicId(product.name);
+    // 3. Delete the image from Cloudinary
+    const cloudinaryPublicId = publicId ? `products/${publicId}` : undefined;
+    try {
+      await deleteImage(cloudinaryPublicId);
+    } catch (cloudinaryError) {
+      return res.status(500).json({ message: "Failed to delete image from Cloudinary" });
+    }
+    // 4. Delete the product from the database
+    const deletedProduct = await productService.deleteProduct(id.toString());
+    res.status(200).json({ data: deletedProduct, message: "Product and image deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Internal server error" });
   }

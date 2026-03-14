@@ -4,7 +4,10 @@ import { FilterParamsType } from "../../type/common.type";
 
 class ProductService {
   async getAllProducts({ orderBy, take }: FilterParamsType) {
-    return prisma.product.findMany({ orderBy, take });
+    const products = await prisma.product.findMany({ orderBy, take });
+    console.log('products: ', products);
+    console.log("Products retrieved:", products.length);
+    return products;
   }
 
   async getProductById(id: string) {

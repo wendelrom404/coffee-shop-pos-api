@@ -6,7 +6,10 @@ export async function cloudinaryUpload(imagePath: string, options?: object) {
   return cloudinary.uploader.upload(imagePath, options);
 }
 
-export async function cloudinaryGetResource(publicId: string, options?: object) {
+export async function cloudinaryGetResource(
+  publicId: string,
+  options?: object,
+) {
   return cloudinary.api.resource(publicId, options);
 }
 

@@ -25,7 +25,16 @@ export async function uploadImage(imagePath: string, publicId?: string): Promise
   }
   try {
     const uploadResult = await cloudinaryUpload(imagePath, options);
-    return uploadResult.secure_url;
+    // Return an optimized + cropped delivery URL for better UI/UX
+    const transformedUrl = cloudinary.url(options.public_id, {
+      fetch_format: "auto",
+      quality: "auto",
+      crop: "auto",
+      gravity: "auto", 
+      width: 600,
+      height: 600,
+    });
+    return transformedUrl || uploadResult.secure_url;
   } catch (error) {
     console.error("Error uploading image to Cloudinary:", error);
     throw error;
@@ -53,9 +62,9 @@ export const getAssetInfo = async (publicId: string) => {
  * @param publicId The public ID of the image
  * @returns Result of the deletion
  */
-export const deleteImage = async (publicId: string) => {
+export const deleteImage = async (publicId: string | undefined) => {
   try {
-    const result = await cloudinaryDelete(publicId);
+    const result = await cloudinaryDelete(publicId || "");
     return result;
   } catch (error) {
     console.error("Error deleting image from Cloudinary:", error);
